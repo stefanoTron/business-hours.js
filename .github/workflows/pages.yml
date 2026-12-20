@@ -1,0 +1,57 @@
+# Publishes the example app to GitHub Pages on every push to master, and when
+# run by hand. The page is at https://stefanotron.github.io/business-hours.js/.
+#
+# Pages is set to be built by a workflow in the settings of the repository, so
+# no secret is needed: the token of the workflow deploys.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# `contents: read` is for the checkout. `pages: write` lets the workflow deploy,
+# and `id-token: write` lets Pages verify that the deployment is this workflow's.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time, and one that has begun is left to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the example app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The version of pnpm is the one package.json names.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The page ends up in example/dist, with paths that work from any folder.
+      - run: pnpm --filter business-hours-example build
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: example/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

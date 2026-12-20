@@ -1,0 +1,92 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // By default a rule of this category only warns. These are mistakes, so
+  // they fail the run.
+  "categories": { "correctness": "error" },
+  // Rules that need the types of the program. The types are read by the same
+  // compiler as TypeScript 7, ported to Go, so nothing is type-checked twice.
+  "options": { "typeAware": true },
+  "rules": {
+    // A name with an underscore is left alone on purpose.
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "caughtErrorsIgnorePattern": "^_"
+      }
+    ],
+    // What typescript-eslint's "recommended" set had besides the rules above,
+    // in the categories that are not on by default.
+    "typescript/ban-ts-comment": "error",
+    "no-array-constructor": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "no-useless-assignment": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "preserve-caught-error": "error",
+    // What its "recommended-type-checked" set adds beyond those on by default.
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-enum-comparison": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/require-await": "error",
+    "typescript/restrict-plus-operands": "error"
+  },
+  "overrides": [
+    {
+      // The tests hand around wrong configurations typed `any`, and the type
+      // tests name a method to ask about its type without calling it. The
+      // scripts have no types at all. Rules that need the types of the
+      // program to judge a use unsafe have nothing to go on there.
+      "files": ["tests/**", "bench/**", "**/*.{js,mjs,cjs}"],
+      "rules": {
+        "typescript/no-array-delete": "off",
+        "typescript/no-unnecessary-type-assertion": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/unbound-method": "off"
+      }
+    },
+    {
+      // In a file without types, nothing else names an identifier that does
+      // not exist or one that is declared twice.
+      "files": ["**/*.{js,mjs,cjs}"],
+      "rules": { "no-undef": "error", "no-redeclare": "error" }
+    },
+    {
+      // A plain Node script, run on Node versions the toolchain no longer
+      // supports, with nothing installed.
+      "files": ["bench/**/*.mjs", "tests/smoke.cjs"],
+      "globals": {
+        "__dirname": "readonly",
+        "console": "readonly",
+        "process": "readonly",
+        "require": "readonly",
+        "URL": "readonly"
+      },
+      "rules": { "typescript/no-require-imports": "off" }
+    }
+  ]
+}

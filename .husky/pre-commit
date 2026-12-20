@@ -1,0 +1,3 @@
+# Runs before every commit: fixes what the linter and the formatter can fix,
+# and stops the commit if anything is left.
+pnpm exec lint-staged

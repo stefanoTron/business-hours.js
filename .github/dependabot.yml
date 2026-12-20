@@ -1,0 +1,20 @@
+# Dependabot opens pull requests that keep dependencies and actions current.
+# The library itself has no dependencies, so everything it watches is for
+# development; updates to those arrive together, once a week at most, rather
+# than as one pull request per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      development:
+        dependency-type: development
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

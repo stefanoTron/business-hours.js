@@ -1,0 +1,107 @@
+# The checks of `pnpm run check`, named step by step, on the Node version the
+# project is developed on, and a dry run of the JSR publish; then the tests on
+# every Node line the development tools support; then the built library, with
+# nothing installed, on the oldest Node versions the package says it works on.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# Nothing here writes to the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The version of pnpm is the one package.json names.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run format:check
+      - run: pnpm run test:coverage
+      - run: pnpm run build
+      - run: pnpm run typecheck:example
+      - run: pnpm run build:example
+      - run: pnpm run smoke
+      - run: pnpm exec publint
+      # Everything a publish to JSR would check, short of publishing.
+      - run: pnpm exec jsr publish --dry-run
+
+      # The built library and the script that exercises it, for the smoke job.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: |
+            dist
+            tests/smoke.cjs
+          retention-days: 1
+
+  test:
+    name: Test on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lines the development tools support; the odd-numbered releases
+        # are not among them.
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      # Builds the library first, then runs every test, the example's included.
+      - run: pnpm test
+      - run: pnpm run build:example
+
+  smoke:
+    name: Smoke test on Node ${{ matrix.node }}
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Older than the development tools support, but not older than the
+        # package claims to run on. Nothing is installed: the script needs
+        # only the built library.
+        node: [18, 20]
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist-artifact
+
+      # The script finds the library next to its own folder.
+      - run: node dist-artifact/tests/smoke.cjs

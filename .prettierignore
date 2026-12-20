@@ -1,0 +1,13 @@
+# Build output
+dist/
+coverage/
+
+# Planning documents keep their hand-written layout.
+docs/superpowers/
+
+# The lockfile is pnpm's to format.
+pnpm-lock.yaml
+
+# Installed tooling
+node_modules/
+.husky/_

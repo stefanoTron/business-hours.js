@@ -1,21 +1,25 @@
 {
-  "name": "example",
+  "name": "business-hours-example",
   "version": "0.0.1",
   "private": true,
-  "devDependencies": {
-    "react-scripts": "2.1.5"
+  "type": "module",
+  "description": "A shop door that knows the hours: the example app for business-hours.js.",
+  "scripts": {
+    "dev": "pnpm -C .. run build && vite",
+    "build": "pnpm -C .. run build && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "business-hours.js": "latest",
-    "moment-timezone": "0.5.23",
-    "react": "16.8.2",
-    "react-dom": "16.8.2",
-    "react-live-clock": "3.0.0"
+    "@fontsource/barlow": "^5.3.1",
+    "business-hours.js": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
-  "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test --env=jsdom",
-    "eject": "react-scripts eject"
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
   }
 }

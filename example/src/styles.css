@@ -1,0 +1,236 @@
+/*
+  An enamel door sign: a cool glaze, deep green ink, and one bold field whose
+  colour is the answer. Everything beside it is a printed card.
+*/
+
+:root {
+  --glaze: #e4ebe8;
+  --paper: #f8faf9;
+  --ink: #12332c;
+  --ink-soft: #4a665f;
+  --rule: rgba(18, 51, 44, 0.16);
+  --open: #187a52;
+  --closed: #b3261e;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--glaze);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.door {
+  --state: var(--closed);
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: 56px;
+  row-gap: 28px;
+  align-items: start;
+}
+
+.door[data-state="open"] {
+  --state: var(--open);
+}
+
+.door-header {
+  grid-column: 1 / -1;
+}
+
+.door-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.door-header p {
+  margin: 4px 0 0;
+  max-width: 62ch;
+  color: var(--ink-soft);
+}
+
+.door-left,
+.door-right {
+  min-width: 0;
+  display: grid;
+  gap: 24px;
+}
+
+/* A card may be narrower than the longest line of code inside it. */
+.door-left > *,
+.door-right > * {
+  min-width: 0;
+}
+
+/* The sign: the one bold thing on the page. */
+
+.sign {
+  margin: 0;
+  padding: 20px 24px 24px;
+  background: var(--state);
+  color: #fff;
+  border: 8px solid var(--paper);
+  border-radius: 14px;
+  outline: 2px solid var(--ink);
+  transition: background-color 400ms ease;
+}
+
+.sign-state {
+  margin: 0;
+  font-size: clamp(64px, 15vw, 136px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.sign-change {
+  margin: 12px 0 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.clocks {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  font-size: 16px;
+}
+
+.clocks dt {
+  color: var(--ink-soft);
+}
+
+.clocks dd {
+  margin: 0;
+}
+
+/* The printed cards. */
+
+.card {
+  margin: 0;
+  padding: 20px 24px 24px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
+
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.week {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  overflow-x: auto;
+}
+
+.week th,
+.week td {
+  padding: 9px 0;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--rule);
+}
+
+.week tr:last-child th,
+.week tr:last-child td {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.week th {
+  width: 7.5em;
+  padding-right: 12px;
+  font-weight: 500;
+}
+
+/* Today's row carries the colour of the sign. */
+.week tr.is-today th {
+  padding-left: 12px;
+  border-left: 4px solid var(--state);
+  font-weight: 700;
+}
+
+/* A period wraps between its times only when the screen is too narrow for it. */
+.period {
+  white-space: nowrap;
+}
+
+.days-off {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.days-off li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.days-off li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.none {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.card summary {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.card pre {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  overflow-x: auto;
+  background: var(--glaze);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (max-width: 780px) {
+  .door {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 16px 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign {
+    transition: none;
+  }
+}

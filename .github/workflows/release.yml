@@ -1,0 +1,62 @@
+# Publishes to JSR and to npm when a tag like v3.0.0 is pushed, and makes a
+# GitHub release for it.
+#
+# There is no token in this file or in the repository's secrets: each registry
+# trusts this workflow through OpenID Connect, after a one-time setup.
+#
+# - npm: the package on npmjs.com, Settings, Trusted publisher, GitHub Actions,
+#   with this repository, the file name release.yml and the tag name.
+# - JSR: the package's settings on jsr.io, linked to this repository. The
+#   scope and the package have to exist there first.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+# The first lets the workflow create the release; the other two let the
+# registries verify where the package comes from.
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  publish:
+    name: Publish ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The version of pnpm is the one package.json names.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The tag, package.json and jsr.json must name the same version.
+      - name: Check that the tag names the version in package.json and jsr.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          test "${GITHUB_REF_NAME}" = "v${version}"
+          test "${version}" = "$(node -p "require('./jsr.json').version")"
+
+      # Every check, the example and the smoke test included.
+      - run: pnpm run check
+
+      # JSR first: it leaves a version that is already there alone, so the
+      # workflow can be run again after a failure further down.
+      - run: pnpm exec jsr publish
+
+      # The tag is checked out on its own, not on a branch.
+      - run: pnpm publish --provenance --access public --no-git-checks
+
+      - name: Make the GitHub release
+        run: gh release create "$GITHUB_REF_NAME" --generate-release-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

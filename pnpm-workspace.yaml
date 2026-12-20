@@ -1,0 +1,13 @@
+packages:
+  - example
+
+# pnpm installs nothing published less than a day ago. The one release that
+# rule held back when the project moved to pnpm is let through: vite 8.4.3,
+# which was installed, and the example built with it, the day before.
+minimumReleaseAgeExclude:
+  - vite@8.4.3
+
+# tsdown ships skills for coding assistants. They stay off.
+permissions:
+  tsdown:
+    skills: false

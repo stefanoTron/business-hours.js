@@ -1,7 +1,7 @@
 {
   "name": "business-hours.js",
-  "version": "2.0.2",
-  "description": "Business hours javascript lib",
+  "version": "3.0.0",
+  "description": "Business hours for a restaurant, office or any other business: time zones, overnight hours, holidays and date exceptions. TypeScript, zero dependencies.",
   "keywords": [
     "business hours",
     "hours",
@@ -9,51 +9,89 @@
     "opening",
     "operating hours",
     "operating",
-    "holidays"
+    "holidays",
+    "timezone",
+    "typescript"
   ],
-  "main": "dist/index.js",
-  "scripts": {
-    "report-coverage": "nyc report --reporter=lcov | codecov -t c1cea4d6-9aec-445c-8179-bc5543358876",
-    "prebuild": "rimraf dist",
-    "build-with-files": "npm run prebuild && babel --copy-files --out-dir dist --ignore *.test.js src",
-    "build": "npm run prebuild && babel --out-dir dist --ignore *.test.js src",
-    "test": "mocha --require @babel/register src/index.test.js -w",
-    "test:single": "nyc mocha --require @babel/register src/index.test.js"
+  "license": "MIT",
+  "author": {
+    "name": "Stefano Tron",
+    "url": "https://github.com/stefanoTron"
   },
-  "babel": {
-    "presets": [
-      "@babel/env"
-    ]
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "types": {
+        "import": "./dist/index.d.mts",
+        "require": "./dist/index.d.cts"
+      },
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "build": "tsdown",
+    "test": "pnpm run build && vitest run",
+    "test:watch": "pnpm run build && vitest",
+    "test:coverage": "pnpm run test --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "typecheck:example": "tsc --noEmit -p example/tsconfig.json",
+    "lint": "pnpm run build && oxlint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "smoke": "node tests/smoke.cjs",
+    "bench": "pnpm run build && node bench/index.mjs",
+    "build:example": "pnpm --filter business-hours-example build",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test:coverage && pnpm run typecheck:example && pnpm run build:example && pnpm run smoke && publint",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,tsx}": "pnpm --silent run lint --fix",
+    "*.{js,mjs,cjs,ts,tsx,json,md,css,html,yml}": "prettier --write"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "fast-check": "^4.11.0",
+    "husky": "^9.1.7",
+    "jsdom": "^31.3.0",
+    "jsr": "0.16.1",
+    "lint-staged": "^17.7.0",
+    "moment-timezone": "^0.6.6",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/littletower/business-hours.js.git"
+    "url": "git+https://github.com/stefanoTron/business-hours.js.git"
   },
-  "author": "Stefano Tron",
-  "license": "MIT",
   "bugs": {
-    "url": "https://github.com/littletower/business-hours.js/issues"
+    "url": "https://github.com/stefanoTron/business-hours.js/issues"
   },
-  "homepage": "https://github.com/littletower/business-hours.js#readme",
-  "devDependencies": {
-    "@babel/cli": "^7.6.0",
-    "@babel/core": "^7.6.0",
-    "@babel/register": "^7.6.0",
-    "chai": "^4.2.0",
-    "codecov": "^3.5.0",
-    "mocha": "^6.2.0",
-    "nyc": "^14.1.1 ",
-    "rimraf": "^3.0.0"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "npm run build && npm run test:single"
-    }
-  },
-  "dependencies": {
-    "@babel/preset-env": "^7.6.0",
-    "lodash": "^4.17.15",
-    "mockdate": "^2.0.5",
-    "moment-timezone": "^0.5.26"
+  "homepage": "https://stefanotron.github.io/business-hours.js/",
+  "publishConfig": {
+    "access": "public"
   }
 }
